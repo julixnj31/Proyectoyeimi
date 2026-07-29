@@ -1,13 +1,6 @@
-target/
-*.class
-*.jar
-*.war
+node_modules/
+.env
+.migration-backup/
 *.log
-.idea/
-*.iml
-.settings/
-.classpath
-.project
 .DS_Store
 .vscode/
-bin/
