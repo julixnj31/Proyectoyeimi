@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Seguridad Informatica</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="app">
+        <div id="loginContainer"></div>
+        <div id="mainContainer" class="hidden">
+            <aside id="sidebar">
+                <div class="sidebar-header">
+                    <h2>SegInfo</h2>
+                </div>
+                <nav>
+                    <a onclick="navegar('dashboard')" class="nav-item active" data-page="dashboard">
+                        <span class="icon">&#9632;</span> Dashboard
+                    </a>
+                    <a onclick="navegar('usuarios')" class="nav-item" data-page="usuarios">
+                        <span class="icon">&#9679;</span> Usuarios
+                    </a>
+                    <a onclick="navegar('empresas')" class="nav-item" data-page="empresas">
+                        <span class="icon">&#9679;</span> Empresas
+                    </a>
+                    <a onclick="navegar('incidentes')" class="nav-item" data-page="incidentes">
+                        <span class="icon">&#9679;</span> Incidentes
+                    </a>
+                    <a onclick="navegar('alertas')" class="nav-item" data-page="alertas">
+                        <span class="icon">&#9679;</span> Alertas
+                    </a>
+                    <a onclick="navegar('reportes')" class="nav-item" data-page="reportes">
+                        <span class="icon">&#9679;</span> Reportes
+                    </a>
+                    <a onclick="navegar('configuracion')" class="nav-item" data-page="configuracion">
+                        <span class="icon">&#9881;</span> Configuracion
+                    </a>
+                </nav>
+                <div class="sidebar-footer">
+                    <span id="userInfoSidebar"></span>
+                    <a onclick="cerrarSesion()" class="logout-btn">Cerrar Sesion</a>
+                </div>
+            </aside>
+            <main id="content">
+                <div id="pageContent"></div>
+            </main>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/usuarios.js"></script>
+    <script src="js/empresas.js"></script>
+    <script src="js/incidentes.js"></script>
+    <script src="js/alertas.js"></script>
+    <script src="js/reportes.js"></script>
+    <script src="js/configuracion.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
