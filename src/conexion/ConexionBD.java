@@ -21,6 +21,7 @@ public class ConexionBD {
                     + props.getProperty("db.port") + "/"
                     + props.getProperty("db.name")
                     + "?useSSL=" + props.getProperty("db.useSSL")
+                    + "&allowPublicKeyRetrieval=true"
                     + "&serverTimezone=" + props.getProperty("db.timezone");
             USER = props.getProperty("db.user");
             PASSWORD = props.getProperty("db.password");
