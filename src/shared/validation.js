@@ -29,11 +29,6 @@ const validator = {
         if (value && !/^\d{5,20}$/.test(value)) {
             this.error('NIT invalido (5-20 digitos)');
         }
-    },
-    longitud(value, min, max, fieldName) {
-        if (value && (value.length < min || value.length > max)) {
-            this.error(`${fieldName} debe tener entre ${min} y ${max} caracteres`);
-        }
     }
 };
 
