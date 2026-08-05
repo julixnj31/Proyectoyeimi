@@ -1,6 +1,6 @@
 async function renderAlertas() {
     const container = document.getElementById('pageContent');
-    container.innerHTML = `<div style="text-align:center;padding:40px"><h2>Cargando...</h2></div>`;
+    cargando(container, 'Cargando alertas...');
     try {
         const [alertas, activas] = await Promise.all([
             API.get('/api/alertas'),
@@ -9,7 +9,10 @@ async function renderAlertas() {
         container.innerHTML = `
             <div class="page-header">
                 <h1>Alertas</h1>
-                <div><span class="badge badge-danger">${activas.length} activas</span></div>
+                <div style="display:flex;align-items:center;gap:10px">
+                    <span class="badge badge-danger">${activas.length} activas</span>
+                    <button class="btn-refresh btn-primary" onclick="renderAlertas()">&#8635; Refrescar</button>
+                </div>
             </div>
             <div class="search-bar">
                 <input type="text" id="buscarAlerta" placeholder="Buscar alerta..." oninput="filtrarAlertas()">
@@ -20,11 +23,17 @@ async function renderAlertas() {
                 </select>
             </div>
             <div class="table-container">
-                <table>
+                <table id="tablaAlertas">
                     <thead><tr>
-                        <th>ID</th><th>Tipo</th><th>Descripcion</th><th>Incidente</th><th>Estado</th><th>Fecha</th><th>Accion</th>
+                        <th class="sortable" onclick="ordenarTabla('tablaAlertas', this, 'numero')">ID</th>
+                        <th class="sortable" onclick="ordenarTabla('tablaAlertas', this)">Tipo</th>
+                        <th class="sortable" onclick="ordenarTabla('tablaAlertas', this)">Descripcion</th>
+                        <th class="sortable" onclick="ordenarTabla('tablaAlertas', this)">Incidente</th>
+                        <th class="sortable" onclick="ordenarTabla('tablaAlertas', this)">Estado</th>
+                        <th class="sortable" onclick="ordenarTabla('tablaAlertas', this)">Fecha</th>
+                        <th>Accion</th>
                     </tr></thead>
-                    <tbody id="tablaAlertas">
+                    <tbody id="tablaAlertasBody">
                         ${alertas.map(a => `
                             <tr>
                                 <td>${a.id_alerta}</td>
@@ -50,7 +59,7 @@ async function renderAlertas() {
 function filtrarAlertas() {
     const texto = document.getElementById('buscarAlerta').value.toLowerCase();
     const filtro = document.getElementById('filtroAlerta').value;
-    document.querySelectorAll('#tablaAlertas tr').forEach(tr => {
+    document.querySelectorAll('#tablaAlertasBody tr').forEach(tr => {
         const tds = tr.querySelectorAll('td');
         const cumpleTexto = tds[2]?.textContent.toLowerCase().includes(texto);
         const cumpleFiltro = !filtro || tds[4]?.textContent === filtro;
@@ -59,8 +68,14 @@ function filtrarAlertas() {
 }
 
 async function atenderAlerta(id) {
+    const btn = event && event.target;
+    if (btn) deshabilitarBoton(btn, 'Atendiendo...');
     try {
         await API.put(`/api/alertas/${id}/atender`);
+        toast('Alerta atendida correctamente');
         renderAlertas();
-    } catch (e) { alert('Error: ' + e.message); }
+    } catch (e) {
+        toast('Error: ' + e.message, 'error');
+        if (btn) habilitarBoton(btn);
+    }
 }

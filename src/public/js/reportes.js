@@ -1,6 +1,6 @@
 async function renderReportes() {
     const container = document.getElementById('pageContent');
-    container.innerHTML = `<div style="text-align:center;padding:40px"><h2>Cargando...</h2></div>`;
+    cargando(container, 'Cargando reportes...');
     try {
         const [reportes, incidentes] = await Promise.all([
             API.get('/api/reportes'),
@@ -9,14 +9,23 @@ async function renderReportes() {
         container.innerHTML = `
             <div class="page-header">
                 <h1>Reportes</h1>
-                <button class="btn-primary" onclick="mostrarFormReporte()">+ Nuevo Reporte</button>
+                <div style="display:flex;gap:10px">
+                    <button class="btn-refresh btn-primary" onclick="renderReportes()">&#8635; Refrescar</button>
+                    <button class="btn-primary" onclick="mostrarFormReporte()">+ Nuevo Reporte</button>
+                </div>
             </div>
             <div class="table-container">
-                <table>
+                <table id="tablaReportes">
                     <thead><tr>
-                        <th>ID</th><th>Titulo</th><th>Incidente</th><th>Usuario</th><th>Formato</th><th>Estado</th><th>Fecha</th>
+                        <th class="sortable" onclick="ordenarTabla('tablaReportes', this, 'numero')">ID</th>
+                        <th class="sortable" onclick="ordenarTabla('tablaReportes', this)">Titulo</th>
+                        <th class="sortable" onclick="ordenarTabla('tablaReportes', this)">Incidente</th>
+                        <th class="sortable" onclick="ordenarTabla('tablaReportes', this)">Usuario</th>
+                        <th class="sortable" onclick="ordenarTabla('tablaReportes', this)">Formato</th>
+                        <th class="sortable" onclick="ordenarTabla('tablaReportes', this)">Estado</th>
+                        <th class="sortable" onclick="ordenarTabla('tablaReportes', this)">Fecha</th>
                     </tr></thead>
-                    <tbody>
+                    <tbody id="tablaReportesBody">
                         ${reportes.map(r => `
                             <tr>
                                 <td>${r.id_reporte}</td>
@@ -33,7 +42,7 @@ async function renderReportes() {
             </div>
             <div id="modalReporte" class="modal-overlay hidden">
                 <div class="modal">
-                    <h2>Nuevo Reporte</h2>
+                    <h2>Nuevo Reporte<button class="modal-close" onclick="cerrarModal('modalReporte')">&times;</button></h2>
                     <div class="form-group">
                         <label>Incidente</label>
                         <select id="rIncidente">
@@ -67,7 +76,7 @@ async function renderReportes() {
                     </div>
                     <div class="modal-actions">
                         <button class="btn-secondary" onclick="cerrarModal('modalReporte')">Cancelar</button>
-                        <button class="btn-primary" onclick="guardarReporte()">Guardar</button>
+                        <button class="btn-primary" id="btnGuardarReporte" onclick="guardarReporte()">Guardar</button>
                     </div>
                 </div>
             </div>
@@ -78,7 +87,7 @@ async function renderReportes() {
 }
 
 function mostrarFormReporte() {
-    document.getElementById('modalReporte').classList.remove('hidden');
+    abrirModal('modalReporte');
 }
 
 async function guardarReporte() {
@@ -90,9 +99,15 @@ async function guardarReporte() {
         observaciones: document.getElementById('rObservaciones').value,
         estado: document.getElementById('rEstado').value
     };
+    const btn = document.getElementById('btnGuardarReporte');
+    deshabilitarBoton(btn, 'Guardando...');
     try {
         await API.post('/api/reportes', data);
         cerrarModal('modalReporte');
+        toast('Reporte creado correctamente');
         renderReportes();
-    } catch (e) { alert('Error: ' + e.message); }
+    } catch (e) {
+        toast('Error: ' + e.message, 'error');
+        habilitarBoton(btn);
+    }
 }

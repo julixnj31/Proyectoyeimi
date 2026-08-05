@@ -2,23 +2,33 @@ let editandoEmpresa = null;
 
 async function renderEmpresas() {
     const container = document.getElementById('pageContent');
-    container.innerHTML = `<div style="text-align:center;padding:40px"><h2>Cargando...</h2></div>`;
+    cargando(container, 'Cargando empresas...');
     try {
         const empresas = await API.get('/api/empresas');
         container.innerHTML = `
             <div class="page-header">
                 <h1>Empresas</h1>
-                <button class="btn-primary" onclick="mostrarFormEmpresa()">+ Nueva Empresa</button>
+                <div style="display:flex;gap:10px">
+                    <button class="btn-refresh btn-primary" onclick="renderEmpresas()">&#8635; Refrescar</button>
+                    <button class="btn-primary" onclick="mostrarFormEmpresa()">+ Nueva Empresa</button>
+                </div>
             </div>
             <div class="search-bar">
                 <input type="text" id="buscarEmpresa" placeholder="Buscar por nombre o NIT..." oninput="filtrarEmpresas()">
             </div>
             <div class="table-container">
-                <table>
+                <table id="tablaEmpresas">
                     <thead><tr>
-                        <th>NIT</th><th>Nombre</th><th>Direccion</th><th>Ciudad</th><th>Telefono</th><th>Correo</th><th>Estado</th><th>Acciones</th>
+                        <th class="sortable" onclick="ordenarTabla('tablaEmpresas', this, 'numero')">NIT</th>
+                        <th class="sortable" onclick="ordenarTabla('tablaEmpresas', this)">Nombre</th>
+                        <th class="sortable" onclick="ordenarTabla('tablaEmpresas', this)">Direccion</th>
+                        <th class="sortable" onclick="ordenarTabla('tablaEmpresas', this)">Ciudad</th>
+                        <th class="sortable" onclick="ordenarTabla('tablaEmpresas', this, 'numero')">Telefono</th>
+                        <th class="sortable" onclick="ordenarTabla('tablaEmpresas', this)">Correo</th>
+                        <th class="sortable" onclick="ordenarTabla('tablaEmpresas', this)">Estado</th>
+                        <th>Acciones</th>
                     </tr></thead>
-                    <tbody id="tablaEmpresas">
+                    <tbody id="tablaEmpresasBody">
                         ${empresas.map(e => `
                             <tr>
                                 <td>${e.nit}</td>
@@ -39,7 +49,7 @@ async function renderEmpresas() {
             </div>
             <div id="modalEmpresa" class="modal-overlay hidden">
                 <div class="modal">
-                    <h2 id="tituloModalEmpresa">Nueva Empresa</h2>
+                    <h2><span id="tituloModalEmpresa">Nueva Empresa</span><button class="modal-close" onclick="cerrarModal('modalEmpresa')">&times;</button></h2>
                     <div class="form-group">
                         <label>Nombre</label>
                         <input type="text" id="eNombre">
@@ -77,7 +87,7 @@ async function renderEmpresas() {
                     </div>
                     <div class="modal-actions">
                         <button class="btn-secondary" onclick="cerrarModal('modalEmpresa')">Cancelar</button>
-                        <button class="btn-primary" onclick="guardarEmpresa()">Guardar</button>
+                        <button class="btn-primary" id="btnGuardarEmpresa" onclick="guardarEmpresa()">Guardar</button>
                     </div>
                 </div>
             </div>
@@ -89,7 +99,7 @@ async function renderEmpresas() {
 
 function filtrarEmpresas() {
     const texto = document.getElementById('buscarEmpresa').value.toLowerCase();
-    document.querySelectorAll('#tablaEmpresas tr').forEach(tr => {
+    document.querySelectorAll('#tablaEmpresasBody tr').forEach(tr => {
         tr.style.display = tr.textContent.toLowerCase().includes(texto) ? '' : 'none';
     });
 }
@@ -105,14 +115,14 @@ function mostrarFormEmpresa(data) {
     document.getElementById('eCorreo').value = data ? data.correo : '';
     document.getElementById('ePaginaWeb').value = data ? data.pagina_web : '';
     document.getElementById('eEstado').value = data ? data.estado : 'Activa';
-    document.getElementById('modalEmpresa').classList.remove('hidden');
+    abrirModal('modalEmpresa');
 }
 
 async function editarEmpresa(id) {
     try {
         const e = await API.get(`/api/empresas/${id}`);
         mostrarFormEmpresa(e);
-    } catch (e) { alert('Error al cargar empresa'); }
+    } catch (e) { toast('Error al cargar empresa', 'error'); }
 }
 
 async function guardarEmpresa() {
@@ -126,6 +136,8 @@ async function guardarEmpresa() {
         pagina_web: document.getElementById('ePaginaWeb').value,
         estado: document.getElementById('eEstado').value
     };
+    const btn = document.getElementById('btnGuardarEmpresa');
+    deshabilitarBoton(btn, 'Guardando...');
     try {
         if (editandoEmpresa) {
             await API.put(`/api/empresas/${editandoEmpresa.id_empresa}`, data);
@@ -133,14 +145,20 @@ async function guardarEmpresa() {
             await API.post('/api/empresas', data);
         }
         cerrarModal('modalEmpresa');
+        toast(editandoEmpresa ? 'Empresa actualizada correctamente' : 'Empresa creada correctamente');
         renderEmpresas();
-    } catch (e) { alert('Error: ' + e.message); }
+    } catch (e) {
+        toast('Error: ' + e.message, 'error');
+        habilitarBoton(btn);
+    }
 }
 
-async function eliminarEmpresa(id) {
-    if (!confirm('¿Eliminar esta empresa?')) return;
-    try {
-        await API.delete(`/api/empresas/${id}`);
-        renderEmpresas();
-    } catch (e) { alert('Error: ' + e.message); }
+function eliminarEmpresa(id) {
+    confirmar('¿Seguro que deseas eliminar esta empresa?', async () => {
+        try {
+            await API.delete(`/api/empresas/${id}`);
+            toast('Empresa eliminada');
+            renderEmpresas();
+        } catch (e) { toast('Error: ' + e.message, 'error'); }
+    });
 }

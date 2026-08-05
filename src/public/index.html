@@ -7,6 +7,17 @@
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+    <div id="toastContainer"></div>
+    <div id="modalConfirmacion" class="modal-overlay hidden">
+        <div class="modal modal-small">
+            <h2>Confirmar accion</h2>
+            <p id="confirmMensaje" class="confirm-message"></p>
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="cancelarConfirmacion()">Cancelar</button>
+                <button class="btn-danger" onclick="confirmarAccion()">Eliminar</button>
+            </div>
+        </div>
+    </div>
     <div id="app">
         <div id="loginContainer"></div>
         <div id="mainContainer" class="hidden">
@@ -48,14 +59,15 @@
         </div>
     </div>
 
-    <script src="js/api.js"></script>
-    <script src="js/dashboard.js"></script>
-    <script src="js/usuarios.js"></script>
-    <script src="js/empresas.js"></script>
-    <script src="js/incidentes.js"></script>
-    <script src="js/alertas.js"></script>
-    <script src="js/reportes.js"></script>
-    <script src="js/configuracion.js"></script>
-    <script src="js/app.js"></script>
+    <script src="vendor/chartjs.umd.js?v=2"></script>
+    <script src="js/api.js?v=2"></script>
+    <script src="js/dashboard.js?v=2"></script>
+    <script src="js/usuarios.js?v=2"></script>
+    <script src="js/empresas.js?v=2"></script>
+    <script src="js/incidentes.js?v=2"></script>
+    <script src="js/alertas.js?v=2"></script>
+    <script src="js/reportes.js?v=2"></script>
+    <script src="js/configuracion.js?v=2"></script>
+    <script src="js/app.js?v=2"></script>
 </body>
 </html>

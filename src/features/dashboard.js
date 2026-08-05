@@ -11,7 +11,9 @@ router.get('/', authenticate, asyncHandler(async (req, res) => {
     const [[{ totalEmpresas }]] = await pool.query('SELECT COUNT(*) AS totalEmpresas FROM empresas');
     const [ultimosIncidentes] = await pool.query('SELECT * FROM vw_incidentes ORDER BY fecha_reporte DESC LIMIT 5');
     const [incidentesPorEstado] = await pool.query('SELECT estado, COUNT(*) AS total FROM incidentes GROUP BY estado');
-    res.json({ totalIncidentes, incidentesCriticos, alertasActivas, totalUsuarios, totalEmpresas, ultimosIncidentes, incidentesPorEstado });
+    const [incidentesPorRiesgo] = await pool.query('SELECT nivel_riesgo AS riesgo, COUNT(*) AS total FROM incidentes GROUP BY nivel_riesgo');
+    const [incidentesPorPrioridad] = await pool.query('SELECT prioridad, COUNT(*) AS total FROM incidentes GROUP BY prioridad');
+    res.json({ totalIncidentes, incidentesCriticos, alertasActivas, totalUsuarios, totalEmpresas, ultimosIncidentes, incidentesPorEstado, incidentesPorRiesgo, incidentesPorPrioridad });
 }));
 
 module.exports = router;

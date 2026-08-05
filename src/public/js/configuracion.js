@@ -1,6 +1,6 @@
 async function renderConfiguracion() {
     const container = document.getElementById('pageContent');
-    container.innerHTML = `<div style="text-align:center;padding:40px"><h2>Cargando...</h2></div>`;
+    cargando(container, 'Cargando configuracion...');
     try {
         const [roles, tipos, auditorias, normativas, cumplimientos] = await Promise.all([
             API.get('/api/roles'),
@@ -10,7 +10,10 @@ async function renderConfiguracion() {
             API.get('/api/cumplimientos').catch(() => [])
         ]);
         container.innerHTML = `
-            <div class="page-header"><h1>Configuracion</h1></div>
+            <div class="page-header">
+                <h1>Configuracion</h1>
+                <button class="btn-refresh btn-primary" onclick="renderConfiguracion()">&#8635; Refrescar</button>
+            </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
                 <div class="table-container" style="margin-bottom:20px">
                     <h3 style="padding:15px;color:#1a237e">Roles del Sistema</h3>
